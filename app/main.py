@@ -1,9 +1,10 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, HTTPException
 from app.db.session import get_db
 from app.models.job import Job
 from app.schemas.job import JobResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+
 app = FastAPI()
 @app.get("/jobs", response_model=list[JobResponse])
 async def get_jobs(
@@ -21,3 +22,13 @@ async def get_jobs(
     result = await db.execute(stmt)
     jobs = result.scalars().all()
     return jobs
+
+@app.get("/jobs/{id}", response_model=JobResponse)
+async def get_job(id: int, db: AsyncSession = Depends(get_db)):
+    stmt = select(Job).where(Job.id == id)
+    result = await db.execute(stmt)
+    existing_job = result.scalar_one_or_none()
+    if existing_job is None:
+        raise HTTPException(status_code= 404, detail = "Job not found")
+    else:
+        return existing_job
