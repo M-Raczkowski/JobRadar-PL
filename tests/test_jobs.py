@@ -25,3 +25,31 @@ async def test_get_job_found(client, db_session):
     assert response.status_code == 200
     assert response.json()["title"]=="job"
 
+async def test_get_technology_stats(client,db_session):
+    new_job = Job(
+        title = "job1",
+        company = "company1",
+        location = "location1",
+        url = "url1.com",
+        skills = ["skill1", "skill2", "skill4"]
+    )
+    db_session.add(new_job)
+    await db_session.commit()
+
+    new_job = Job(
+        title = "job2",
+        company = "company2",
+        location = "location2",
+        url = "url2.com",
+        skills = ["skill1", "skill3", "skill4"]
+    )
+    db_session.add(new_job)
+    await db_session.commit()
+    response = await client.get("/stats/technologies")
+    assert response.status_code == 200
+    assert response.json()["skill1"] == 2
+    assert response.json()["skill2"] == 1
+    assert response.json()["skill3"] == 1
+    assert response.json()["skill4"] == 2
+
+
