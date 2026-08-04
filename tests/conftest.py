@@ -12,12 +12,16 @@ def test_engine():
 
 @pytest.fixture
 async def db_session(test_engine):
-    AsyncSessionLocal = async_sessionmaker(
-        test_engine,
-        expire_on_commit = False
-    )
-    async with AsyncSessionLocal() as session:
-        yield session
+    async with test_engine.connect() as connection:
+        async with connection.begin():
+            AsyncSessionLocal = async_sessionmaker(
+                bind=connection,
+                expire_on_commit = False,
+                join_transaction_mode="create_savepoint"
+            )
+            async with AsyncSessionLocal() as session:
+                yield session
+            await connection.rollback()
 
 @pytest.fixture
 async def client(db_session):
