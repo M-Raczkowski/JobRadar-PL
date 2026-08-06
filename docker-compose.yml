@@ -23,6 +23,16 @@ services:
     volumes:
       - postgres_test_data:/var/lib/postgresql/data
 
+  app:
+    build: .
+    container_name: jobradar_app
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://jobradar:jobradar123@db:5432/jobradar
+    depends_on:
+      - db
+
 volumes:
   postgres_data:
   postgres_test_data:
