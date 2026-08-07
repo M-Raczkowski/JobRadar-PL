@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException, Path, Query
+from fastapi.middleware.cors import CORSMiddleware
 from app.db.session import get_db
 from app.models.job import Job
 from app.schemas.job import JobResponse
@@ -7,6 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.schemas.job_query import JobQueryParams
 from app.analytics.aggregations import jobs_to_dataframe, get_top_technologies, get_weekly_trends
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 @app.get("/jobs", response_model=list[JobResponse])
 async def get_jobs(
         params: JobQueryParams = Depends(),
