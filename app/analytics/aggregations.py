@@ -1,6 +1,7 @@
 import pandas as pd
 from app.models.job import Job
 
+
 def jobs_to_dataframe(jobs: list[Job]) -> pd.DataFrame:
     data = [{"skills":job.skills, "created_at": job.created_at} for job in jobs ]
     return pd.DataFrame(data)

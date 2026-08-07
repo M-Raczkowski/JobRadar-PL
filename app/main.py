@@ -1,11 +1,11 @@
-from fastapi import FastAPI, Depends, HTTPException, Path
+from fastapi import FastAPI, Depends, HTTPException, Path, Query
 from app.db.session import get_db
 from app.models.job import Job
 from app.schemas.job import JobResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from collections import Counter
 from app.schemas.job_query import JobQueryParams
+from app.analytics.aggregations import jobs_to_dataframe, get_top_technologies, get_weekly_trends
 app = FastAPI()
 @app.get("/jobs", response_model=list[JobResponse])
 async def get_jobs(
@@ -33,12 +33,18 @@ async def get_job(id: int = Path(ge=1), db: AsyncSession = Depends(get_db)):
         return existing_job
 
 @app.get("/stats/technologies")
-async def get_technology_stats(db: AsyncSession = Depends(get_db)):
+async def get_technology_stats(limit: int = Query(default = 10, ge = 1, le = 50),
+        db: AsyncSession = Depends(get_db)):
     stmt= select(Job)
     result = await db.execute(stmt)
     jobs = result.scalars().all()
-    all_skills = []
-    for job in jobs:
-        all_skills.extend(job.skills)
-    counted = Counter(all_skills)
-    return dict(counted)
+    jobs_df = jobs_to_dataframe(jobs)
+    return get_top_technologies(jobs_df, limit=limit)
+
+@app.get("/stats/trends")
+async def get_weekly_trends_stats(db: AsyncSession = Depends(get_db)):
+    stmt = select(Job)
+    result = await db.execute(stmt)
+    jobs = result.scalars().all()
+    jobs_df = jobs_to_dataframe(jobs)
+    return { str(week): count for week, count in get_weekly_trends(jobs_df).items()}
