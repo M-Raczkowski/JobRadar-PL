@@ -25,7 +25,7 @@ async def get_jobs(
         stmt = stmt.where(Job.location.ilike(f"%{params.city}%"))
     if params.technology:
         stmt = stmt.where(Job.skills.any(params.technology))
-    stmt = stmt.limit(params.limit).offset(params.offset)
+    stmt = stmt.limit(params.limit).offset(params.offset).order_by(Job.published_at.desc())
     result = await db.execute(stmt)
     jobs = result.scalars().all()
     return jobs

@@ -10,7 +10,7 @@ def test_jobs_to_dataframe():
     ]
     df = jobs_to_dataframe(jobs)
     assert df.shape[0] == 2
-    assert list(df.columns) == ["skills", "created_at"]
+    assert list(df.columns) == ["skills", "published_at"]
 
 def test_get_top_technologies():
     df = pd.DataFrame({
@@ -22,7 +22,7 @@ def test_get_top_technologies():
 
 def test_get_weekly_trends():
     df = pd.DataFrame({
-        "created_at": [datetime(2026,8,3), datetime(2026,8,4), datetime(2028,8,10)]
+        "published_at": [datetime(2026,8,3), datetime(2026,8,4), datetime(2028,8,10)]
     })
     result = get_weekly_trends(df)
     assert result[pd.Period("2026-08-03", freq="W")] == 2

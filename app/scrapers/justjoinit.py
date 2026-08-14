@@ -3,6 +3,7 @@ import asyncio
 from sqlalchemy import select
 from app.db.session import AsyncSessionLocal
 from app.models.job import Job
+from datetime import datetime
 
 BASE_URL = "https://justjoin.it/api/candidate-api/offers"
 
@@ -29,7 +30,8 @@ def map_offer_to_job(offer: dict):
         "company": offer["companyName"],
         "location": offer["city"],
         "skills": [item["name"] for item in offer["requiredSkills"]],
-        "url": f"https://justjoin.it/job-offer/{offer['slug']}"
+        "url": f"https://justjoin.it/job-offer/{offer['slug']}",
+        "published_at": datetime.fromisoformat(offer["publishedAt"])
     }
 
 def filter_jobs_by_city(jobs : list[dict], city: str):

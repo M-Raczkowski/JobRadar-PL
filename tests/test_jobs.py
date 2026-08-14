@@ -1,4 +1,5 @@
 from app.models.job import Job
+from datetime import datetime
 
 
 async def test_get_jobs(client):
@@ -17,7 +18,8 @@ async def test_get_job_found(client, db_session):
         company = "company",
         location = "location",
         url = "url.com",
-        skills = ["skill1", "skill2"]
+        skills = ["skill1", "skill2"],
+        published_at = datetime(2026, 8, 1)
     )
     db_session.add(new_job)
     await db_session.commit()
@@ -31,7 +33,8 @@ async def test_get_technology_stats(client,db_session):
         company = "company1",
         location = "location1",
         url = "url1.com",
-        skills = ["skill1", "skill2", "skill4"]
+        skills = ["skill1", "skill2", "skill4"],
+        published_at = datetime(2026, 8, 1)
     )
     db_session.add(new_job)
     await db_session.commit()
@@ -41,7 +44,8 @@ async def test_get_technology_stats(client,db_session):
         company = "company2",
         location = "location2",
         url = "url2.com",
-        skills = ["skill1", "skill3", "skill4"]
+        skills = ["skill1", "skill3", "skill4"],
+        published_at = datetime(2026, 8, 2)
     )
     db_session.add(new_job)
     await db_session.commit()
